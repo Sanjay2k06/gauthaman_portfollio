@@ -133,7 +133,7 @@ export default function AchievementsPage() {
           items={morphItems}
           eyebrow="Honors, Wins & Recognition"
           title="Achievements."
-          subtitle="National hackathons, cybersecurity competitions, AI prototype awards, and industry milestones achieved across 2021–2025."
+          subtitle="Scatter to orbit, hover to flip — interactive proof of national hackathons, cybersecurity competitions & engineering awards."
           ctaLabel="View Certificates Gallery"
           ctaTo="/certificates"
         />

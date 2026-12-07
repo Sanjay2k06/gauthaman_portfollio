@@ -3,12 +3,14 @@
 import * as React from "react";
 
 export type HelixProject = {
-  /** Screenshot, about 3:2. */
+  /** Screenshot or achievement photo. */
   src: string;
   /** Caption under the card in the closing grid. */
   title: string;
   /** Optional subtitle tag shown in the closing grid caption. */
   meta?: string;
+  /** CSS object-position override so subjects frame cleanly inside 3:2 cards. */
+  position?: string;
 };
 
 export interface HelixRibbonHeroProps {
@@ -22,6 +24,7 @@ export interface HelixRibbonHeroProps {
   name?: string;
   portrait?: string;
   portraitAlt?: string;
+  portraitPosition?: string;
   /** Up to twelve ride the ribbon; the first six fill the closing grid. */
   projects?: HelixProject[];
   brand?: string;
@@ -126,7 +129,7 @@ const CSS = [
   ".hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}",
   ".hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.2,.75,.2,1) both}",
   ".hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.2,.75,.2,1) .32s both}",
-  ".hrh-port img{width:100%;height:100%;object-fit:cover;object-position:center top}",
+  ".hrh-port img{width:100%;height:100%;object-fit:cover;object-position:center 20%}",
   ".hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .7s ease-out .55s both}",
   ".hrh-nav{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:var(--hrh-g);padding-top:calc(var(--hrh-g) * .7);padding-bottom:calc(var(--hrh-g) * .7);background:var(--hrh-bg);font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1}",
   ".hrh-nav a{color:inherit;text-decoration:none}",
@@ -140,7 +143,7 @@ const CSS = [
   ".hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}",
   ".hrh-card{position:absolute;left:0;top:0;opacity:0}",
   ".hrh-card-img{position:relative;overflow:hidden;border-radius:12px;background:#f5d0b5;box-shadow:0 20px 50px rgba(120,68,38,0.18)}",
-  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}",
+  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}",
   ".hrh-cap{display:flex;justify-content:space-between;padding-top:10px;font-size:12px;font-weight:800;font-style:italic;letter-spacing:.03em;text-transform:uppercase;line-height:1}",
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
@@ -162,6 +165,7 @@ export default function HelixRibbonHero({
   name = "GAUTHAMAN",
   portrait = "/images/gauthaman-portrait.jpg",
   portraitAlt = "Portrait of Gauthaman",
+  portraitPosition = "center 35%",
   projects = DEFAULT_PROJECTS,
   brand = "GAUTHAMAN",
   links = DEFAULT_LINKS,
@@ -578,7 +582,14 @@ export default function HelixRibbonHero({
               {letters(restWords.trimStart(), 0.08 + (firstWord.length + 1) * 0.045)}
             </h1>
             <div ref={portRef} className="hrh-port">
-              <img src={portrait} alt={portraitAlt} width={480} height={600} style={{ maxWidth: "none" }} draggable={false} />
+              <img
+                src={portrait}
+                alt={portraitAlt}
+                width={480}
+                height={600}
+                style={{ maxWidth: "none", objectPosition: portraitPosition }}
+                draggable={false}
+              />
             </div>
             <div ref={l2Ref} className="hrh-line" aria-hidden="true">
               {letters(name, 0.3)}
@@ -609,7 +620,15 @@ export default function HelixRibbonHero({
           {tiles.map((pr, i) => (
             <div key={i} className="hrh-card">
               <div className="hrh-card-img">
-                <img src={pr.src} alt={pr.title} width={720} height={480} style={{ maxWidth: "none" }} loading="lazy" draggable={false} />
+                <img
+                  src={pr.src}
+                  alt={pr.title}
+                  width={720}
+                  height={480}
+                  style={{ maxWidth: "none", objectPosition: pr.position ?? "center 45%" }}
+                  loading="lazy"
+                  draggable={false}
+                />
               </div>
               <div className="hrh-cap" style={{ opacity: 0 }}>
                 <span>{pr.title}</span>

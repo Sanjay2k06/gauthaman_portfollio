@@ -443,7 +443,7 @@ export default function Timeline({
               src={imageUrl}
               alt={imageAlt}
               draggable={false}
-              className="h-full w-full object-cover object-top"
+              className="h-full w-full object-cover object-center"
             />
           </div>
 

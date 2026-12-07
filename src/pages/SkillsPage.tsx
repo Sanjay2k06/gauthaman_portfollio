@@ -307,7 +307,7 @@ export default function SkillsPage() {
         images={glassImages}
         eyebrow={PROFILE.roles.join(" • ")}
         title="Skills & Arsenal."
-        caption="Full-stack software engineering, AI & Machine Learning, Data Science, Cloud DevOps, automation testing, and embedded/networking platforms. Drag to pan or click any pane to shatter."
+        caption="Every skill pane suspended in 3D glass — drag across domains or strike any pane to shatter and reveal."
         autoPlay={true}
         height="100svh"
       />

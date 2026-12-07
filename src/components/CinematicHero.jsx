@@ -390,7 +390,7 @@ export default function CinematicHero() {
                 transform: `perspective(900px) translate3d(0, ${(1 - taglineT) * 36}px, ${taglineT * 26}px) rotateX(${(1 - taglineT) * -35}deg)`,
               }}
             >
-              “{PROFILE.tagline}”
+              “Full-Stack Engineering, Interactive 3D &amp; Data Pipelines — Built to Scale.”
             </p>
           </div>
         </div>

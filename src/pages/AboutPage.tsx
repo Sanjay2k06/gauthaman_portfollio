@@ -11,19 +11,94 @@ import {
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import "@/pages/Pages.css";
 
+const achImg = (fileName: string) =>
+  encodeURI(`/achivements/${fileName}`).replace(/\(/g, "%28").replace(/\)/g, "%29");
+
+const ACHIEVEMENT_PHOTOS = {
+  portraitStage: achImg("WhatsApp Image 2026-12-07 at 8.48.46 AM.jpeg"),
+  stageSoloPair: achImg("WhatsApp Image 2026-12-07 at 8.48.45 AM.jpeg"),
+  award1: achImg("WhatsApp Image 2026-12-07 at 8.48.47 AM.jpeg"),
+  award2: achImg("WhatsApp Image 2026-12-07 at 8.48.48 AM.jpeg"),
+  award3: achImg("WhatsApp Image 2026-12-07 at 8.48.49 AM.jpeg"),
+  award4: achImg("WhatsApp Image 2026-12-07 at 8.48.50 AM.jpeg"),
+  award5: achImg("WhatsApp Image 2026-12-07 at 8.48.51 AM.jpeg"),
+  award6: achImg("WhatsApp Image 2026-12-07 at 8.48.51 AM (1).jpeg"),
+  award7: achImg("WhatsApp Image 2026-12-07 at 8.49.07 AM.jpeg"),
+};
+
 const ABOUT_HELIX_ITEMS: HelixProject[] = [
-  { src: "/images/cert-ml-hardware.jpg", title: "Cognizant — Data & ETL", meta: "2025" },
-  { src: "/images/gauthaman-portrait.jpg", title: "B.Tech CSBS — Panimalar", meta: "2021–25" },
-  { src: "/images/project-tas.jpg", title: "TAS Organic Heritage", meta: "Django" },
-  { src: "/images/project-holy-motors.jpg", title: "Holy Motors", meta: "Python" },
-  { src: "/images/cert-cyber-ai.jpg", title: "Cop Chatbot AI", meta: "Winner" },
-  { src: "/images/cert-ml-hardware.jpg", title: "SIH Finalist — ML", meta: "2023" },
-  { src: "/images/project-tas.jpg", title: "Python • Django • Flask", meta: "Backend" },
-  { src: "/images/project-holy-motors.jpg", title: "React • UI / UX Design", meta: "Frontend" },
-  { src: "/images/cert-ml-hardware.jpg", title: "Informatica PowerCenter", meta: "ETL" },
-  { src: "/images/cert-cyber-ai.jpg", title: "TN-Skills Cyber Security", meta: "Level 2" },
-  { src: "/images/project-tas.jpg", title: "Bulk Mail Service", meta: "SIH 2022" },
-  { src: "/images/gauthaman-portrait.jpg", title: "SQL • Linux • Warehousing", meta: "Data" },
+  {
+    src: ACHIEVEMENT_PHOTOS.award1,
+    title: "Guest Jury & Award Presentation",
+    meta: "Innovation Stage",
+    position: "center 42%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.stageSoloPair,
+    title: "On-Stage Recognition & Mentorship",
+    meta: "Campus Honors",
+    position: "center 48%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.award2,
+    title: "Honoring Technical Finalists",
+    meta: "Prototype Jury",
+    position: "center 48%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.award3,
+    title: "Evaluating Live Student Builds",
+    meta: "Tech Expo",
+    position: "center 44%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.award4,
+    title: "Celebrating Winning Teams",
+    meta: "Grand Finale",
+    position: "center 45%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.award5,
+    title: "Presenting Hackathon Trophies",
+    meta: "Felicitation",
+    position: "center 45%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.portraitStage,
+    title: "Speaker & Technical Panelist",
+    meta: "Keynote Stage",
+    position: "68% 42%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.award6,
+    title: "Inspiring Emerging Engineers",
+    meta: "Award Night",
+    position: "center 46%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.award7,
+    title: "Judging Systems & Architecture",
+    meta: "Demo Day",
+    position: "center 46%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.award1,
+    title: "Full-Stack & Data Leadership",
+    meta: "Engineering",
+    position: "center 42%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.award4,
+    title: "Building & Mentoring Talent",
+    meta: "Community",
+    position: "center 45%",
+  },
+  {
+    src: ACHIEVEMENT_PHOTOS.stageSoloPair,
+    title: "From Learner to Event Judge",
+    meta: "2021 — 2025",
+    position: "center 48%",
+  },
 ];
 
 const TOP_JOURNEY_ITEMS: JourneyItem[] = [
@@ -90,11 +165,12 @@ export default function AboutPage() {
       <HelixRibbonHero
         greeting={PROFILE.greeting}
         name={PROFILE.name}
-        portrait="/images/gauthaman-portrait.jpg"
-        portraitAlt="Gauthaman portrait"
+        portrait={ACHIEVEMENT_PHOTOS.portraitStage}
+        portraitAlt="Gauthaman achievement stage portrait"
+        portraitPosition="70% 42%"
         projects={ABOUT_HELIX_ITEMS}
         count="( About Me • 2021–2025 )"
-        bio={PROFILE.overview}
+        bio="Spiraling through hackathon wins, jury appearances, and full-stack & data milestones."
         scrollHint=""
         background="#fbe4d2"
         foreground="#0b0b0e"
@@ -110,8 +186,8 @@ export default function AboutPage() {
         textColor="#0b0b0e"
         mutedTextColor="#221c18"
         activeColor="#d95d39"
-        imageUrl="/images/gauthaman-portrait.jpg"
-        imageAlt="Gauthaman portrait"
+        imageUrl={ACHIEVEMENT_PHOTOS.award4}
+        imageAlt="Gauthaman stage recognition ceremony"
         topItems={TOP_JOURNEY_ITEMS}
         bottomItems={BOTTOM_JOURNEY_ITEMS}
         duration={1.3}
@@ -126,9 +202,6 @@ export default function AboutPage() {
           </div>
           <h3>{PROFILE.greeting} {PROFILE.name}.</h3>
           <p>{PROFILE.overview}</p>
-          <p style={{ color: "var(--text-primary)", fontWeight: 700 }}>
-            “{PROFILE.tagline}”
-          </p>
           <div className="tag-row">
             {PROFILE.roles.map((r) => (
               <span key={r} className="tag-chip">

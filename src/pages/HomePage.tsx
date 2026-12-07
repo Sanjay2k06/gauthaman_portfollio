@@ -120,9 +120,6 @@ export default function HomePage() {
                 </div>
                 <h3>{PROFILE.greeting} {PROFILE.name}</h3>
                 <p>{PROFILE.overview}</p>
-                <p style={{ color: "var(--text-primary)", fontWeight: 700, fontSize: "0.9rem" }}>
-                  “{PROFILE.tagline}”
-                </p>
                 <div className="tag-row">
                   {PROFILE.roles.slice(0, 4).map((role) => (
                     <span key={role} className="tag-chip">
