@@ -73,7 +73,7 @@ export default function HomePage() {
       {/* Scroll-Only Video Reveal Hero (No auto-play, no peach tint over video, sequential italic text) */}
       <CinematicHero />
 
-      <div className="home-sections">
+      <div className="home-sections" id="home-about-section">
         {/* 1. About Me / Overview + Experience + Education via GlyphPortal */}
         <GlyphPortal
           word="ABOUT"

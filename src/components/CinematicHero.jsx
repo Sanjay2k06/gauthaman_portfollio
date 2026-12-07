@@ -3,8 +3,8 @@ import { PROFILE } from '@/data/portfolioData';
 import './CinematicHero.css';
 
 const FRAME_COUNT = 146;
-// Cap progress per scroll event so every second and pose reveals smoothly during fast scrolling
-const MAX_STEP_PER_EVENT = 0.04;
+const TOTAL_HERO_SEQUENCE_MS = 10000;
+const MIN_HERO_PLAYBACK_MS = 5500;
 
 const getFrameSrc = (index) =>
   `/hero-frames/frame_${String(clampIndex(index) + 1).padStart(3, '0')}.webp`;
@@ -48,13 +48,18 @@ function drawCoverFrame(canvas, img) {
 export default function CinematicHero() {
   const canvasRef = useRef(null);
   const framesRef = useRef(new Array(FRAME_COUNT).fill(null));
-  const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const lastDrawnIdxRef = useRef(-1);
   const unlockedRef = useRef(false);
-  const scrubRafRef = useRef(null);
+  const mountTimeRef = useRef(
+    typeof performance !== 'undefined' ? performance.now() : Date.now()
+  );
+  const playbackStartTimeRef = useRef(null);
+  const playbackDurationRef = useRef(TOTAL_HERO_SEQUENCE_MS);
+  const rafRef = useRef(null);
+  const autoScrollTimerRef = useRef(null);
 
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [playProgress, setPlayProgress] = useState(0);
   const [roleIndex, setRoleIndex] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [isLockedUI, setIsLockedUI] = useState(true);
@@ -77,7 +82,6 @@ export default function CinematicHero() {
       img.onload = () => {
         if (!alive) return;
         framesRef.current[idx] = img;
-        // Immediately paint initial frame 0 once ready
         if (idx === 0 && lastDrawnIdxRef.current === -1 && canvasRef.current) {
           drawCoverFrame(canvasRef.current, img);
           lastDrawnIdxRef.current = 0;
@@ -122,46 +126,31 @@ export default function CinematicHero() {
     };
   }, []);
 
-  // Cycle roles gently
+  // Cycle roles cleanly across playback
   useEffect(() => {
     const id = window.setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % PROFILE.roles.length);
-    }, 2600);
+    }, 2000);
     return () => window.clearInterval(id);
   }, []);
 
-  // Sync scroll lock with SplashIntro state
-  useEffect(() => {
-    targetProgressRef.current = 0;
-    currentProgressRef.current = 0;
-    unlockedRef.current = false;
-
-    const syncOverflow = () => {
-      const splashActive =
-        document.documentElement.getAttribute('data-splash') === 'active';
-      if (!splashActive && !unlockedRef.current && window.scrollY <= 4) {
-        document.body.style.overflow = 'hidden';
-      } else if (unlockedRef.current) {
-        document.body.style.overflow = '';
-      }
-    };
-
-    syncOverflow();
-    const obs = new MutationObserver(syncOverflow);
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-splash'],
-    });
-
-    return () => {
-      obs.disconnect();
-      document.body.style.overflow = '';
-    };
-  }, []);
-
-  // 60 FPS pose-by-pose canvas scrub synced with scrollProgress
+  // Strict scroll lock throughout full Hero video playback + automatic playback to 10s -> scroll to About
   useEffect(() => {
     let alive = true;
+    currentProgressRef.current = 0;
+    lastDrawnIdxRef.current = -1;
+    unlockedRef.current = false;
+    mountTimeRef.current = performance.now();
+    playbackStartTimeRef.current = null;
+    playbackDurationRef.current = TOTAL_HERO_SEQUENCE_MS;
+
+    document.body.style.overflow = 'hidden';
+    if (window.scrollY > 0) {
+      window.scrollTo(0, 0);
+    }
+
+    const isSplashActive = () =>
+      document.documentElement.getAttribute('data-splash') === 'active';
 
     const findNearestReadyFrame = (targetIdx) => {
       if (framesRef.current[targetIdx]) return framesRef.current[targetIdx];
@@ -176,163 +165,153 @@ export default function CinematicHero() {
       return null;
     };
 
-    const tick = () => {
+    const unlockAndScrollToAbout = () => {
+      if (!alive || unlockedRef.current) return;
+      unlockedRef.current = true;
+      setIsLockedUI(false);
+      document.body.style.overflow = '';
+
+      autoScrollTimerRef.current = window.setTimeout(() => {
+        if (!alive) return;
+        const aboutSection = document.getElementById('home-about-section');
+        if (aboutSection) {
+          const targetTop = Math.max(
+            0,
+            aboutSection.getBoundingClientRect().top + window.scrollY
+          );
+          window.scrollTo({ top: targetTop, behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+        }
+      }, 120);
+    };
+
+    const tick = (now) => {
       if (!alive) return;
 
-      const diff = targetProgressRef.current - currentProgressRef.current;
-      if (Math.abs(diff) > 0.0004) {
-        currentProgressRef.current += diff * 0.16;
-        setScrollProgress(currentProgressRef.current);
-      } else if (currentProgressRef.current !== targetProgressRef.current) {
-        currentProgressRef.current = targetProgressRef.current;
-        setScrollProgress(currentProgressRef.current);
-      }
-
-      if (currentProgressRef.current >= 0.992 && targetProgressRef.current >= 0.998) {
-        if (!unlockedRef.current) {
-          unlockedRef.current = true;
-          setIsLockedUI(false);
-          document.body.style.overflow = '';
+      if (!unlockedRef.current) {
+        if (document.body.style.overflow !== 'hidden') {
+          document.body.style.overflow = 'hidden';
+        }
+        if (window.scrollY > 0) {
+          window.scrollTo(0, 0);
         }
       }
 
-      const targetIdx = clampIndex(
-        Math.round(currentProgressRef.current * (FRAME_COUNT - 1))
-      );
-      if (targetIdx !== lastDrawnIdxRef.current && canvasRef.current) {
-        const img = findNearestReadyFrame(targetIdx);
-        if (img) {
-          drawCoverFrame(canvasRef.current, img);
-          lastDrawnIdxRef.current = targetIdx;
+      if (!isSplashActive()) {
+        if (playbackStartTimeRef.current === null) {
+          playbackStartTimeRef.current = now;
+          const elapsedInSplash = now - mountTimeRef.current;
+          playbackDurationRef.current = Math.max(
+            MIN_HERO_PLAYBACK_MS,
+            TOTAL_HERO_SEQUENCE_MS - elapsedInSplash
+          );
+        }
+
+        const elapsedHero = now - playbackStartTimeRef.current;
+        const nextProgress = clamp(elapsedHero / playbackDurationRef.current, 0, 1);
+
+        if (Math.abs(nextProgress - currentProgressRef.current) > 0.001 || nextProgress === 1) {
+          currentProgressRef.current = nextProgress;
+          setPlayProgress(nextProgress);
+        }
+
+        const targetIdx = clampIndex(Math.round(nextProgress * (FRAME_COUNT - 1)));
+        if (targetIdx !== lastDrawnIdxRef.current && canvasRef.current) {
+          const img = findNearestReadyFrame(targetIdx);
+          if (img) {
+            drawCoverFrame(canvasRef.current, img);
+            lastDrawnIdxRef.current = targetIdx;
+          }
+        }
+
+        if (nextProgress >= 1 && !unlockedRef.current) {
+          unlockAndScrollToAbout();
+          return;
         }
       }
 
-      scrubRafRef.current = requestAnimationFrame(tick);
+      rafRef.current = requestAnimationFrame(tick);
     };
 
-    scrubRafRef.current = requestAnimationFrame(tick);
-    return () => {
-      alive = false;
-      if (scrubRafRef.current) cancelAnimationFrame(scrubRafRef.current);
+    rafRef.current = requestAnimationFrame(tick);
+
+    // Block all manual scroll inputs while Hero video is playing
+    const blockWheel = (e) => {
+      if (unlockedRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.scrollTo(0, 0);
     };
-  }, []);
 
-  // Complete Scroll Lock across all 146 poses (3.9s -> 10.0s)
-  useEffect(() => {
-    const isSplashActive = () =>
-      document.documentElement.getAttribute('data-splash') === 'active';
+    const blockTouchMove = (e) => {
+      if (unlockedRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.scrollTo(0, 0);
+    };
 
-    const advanceHero = (rawDelta) => {
-      const normalized = clamp(rawDelta / 1100, -MAX_STEP_PER_EVENT, MAX_STEP_PER_EVENT);
-      const next = clamp(targetProgressRef.current + normalized, 0, 1);
-      targetProgressRef.current = next;
-
-      if (next < 0.97) {
-        unlockedRef.current = false;
-        setIsLockedUI(true);
-        document.body.style.overflow = 'hidden';
+    const blockScrollKeys = (e) => {
+      if (unlockedRef.current) return;
+      const scrollKeys = [
+        'ArrowDown',
+        'ArrowUp',
+        'PageDown',
+        'PageUp',
+        'Home',
+        'End',
+        ' ',
+      ];
+      if (scrollKeys.includes(e.key)) {
+        e.preventDefault();
+        e.stopPropagation();
       }
     };
 
-    const shouldLockDown = () =>
-      !isSplashActive() && !unlockedRef.current && window.scrollY <= 12;
-
-    const shouldLockUp = () =>
-      !isSplashActive() && window.scrollY <= 4 && targetProgressRef.current > 0;
-
-    const onWheel = (e) => {
-      if (isSplashActive()) return;
-      if (e.deltaY > 0 && shouldLockDown()) {
-        e.preventDefault();
-        window.scrollTo(0, 0);
-        advanceHero(e.deltaY);
-      } else if (e.deltaY < 0 && shouldLockUp()) {
-        e.preventDefault();
-        window.scrollTo(0, 0);
-        advanceHero(e.deltaY);
-      }
-    };
-
-    let touchStartY = 0;
-    const onTouchStart = (e) => {
-      touchStartY = e.touches[0].clientY;
-    };
-
-    const onTouchMove = (e) => {
-      if (isSplashActive()) return;
-      const currentY = e.touches[0].clientY;
-      const deltaY = touchStartY - currentY;
-      touchStartY = currentY;
-
-      if (deltaY > 0 && shouldLockDown()) {
-        e.preventDefault();
-        window.scrollTo(0, 0);
-        advanceHero(deltaY * 1.7);
-      } else if (deltaY < 0 && shouldLockUp()) {
-        e.preventDefault();
-        window.scrollTo(0, 0);
-        advanceHero(deltaY * 1.7);
-      }
-    };
-
-    const onKeyDown = (e) => {
-      if (isSplashActive()) return;
-      const downKeys = ['ArrowDown', 'PageDown', ' ', 'End'];
-      const upKeys = ['ArrowUp', 'PageUp', 'Home'];
-      if (downKeys.includes(e.key) && shouldLockDown()) {
-        e.preventDefault();
-        advanceHero(260);
-      } else if (upKeys.includes(e.key) && shouldLockUp()) {
-        e.preventDefault();
-        advanceHero(-260);
-      }
-    };
-
-    const onScroll = () => {
-      if (isSplashActive()) return;
+    const clampScrollPosition = () => {
       if (!unlockedRef.current && window.scrollY > 0) {
         window.scrollTo(0, 0);
       }
     };
 
-    window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: false });
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', blockWheel, { passive: false, capture: true });
+    window.addEventListener('touchmove', blockTouchMove, { passive: false, capture: true });
+    window.addEventListener('keydown', blockScrollKeys, { capture: true });
+    window.addEventListener('scroll', clampScrollPosition, { passive: true, capture: true });
 
     return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('scroll', onScroll);
+      alive = false;
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (autoScrollTimerRef.current) window.clearTimeout(autoScrollTimerRef.current);
+      window.removeEventListener('wheel', blockWheel, { capture: true });
+      window.removeEventListener('touchmove', blockTouchMove, { capture: true });
+      window.removeEventListener('keydown', blockScrollKeys, { capture: true });
+      window.removeEventListener('scroll', clampScrollPosition, { capture: true });
       document.body.style.overflow = '';
     };
   }, []);
 
-  // Keep the pose sequence full-bleed zoomed-to-fit edge-to-edge at all times (zero frame shrink/borders),
-  // while revealing typography one by one in 3D space across 3.9s -> 10.0s
-  const zoomScale = 1.02 + scrollProgress * 0.05;
+  // Subtle zoom & pointer depth across full Hero playback
+  const zoomScale = 1.02 + playProgress * 0.05;
   const internalPanX = tilt.ry * 1.4;
   const internalPanY = tilt.rx * 1.4;
 
   // Sequential one-by-one 3D typography reveal
-  const greetingT = smoothStep(0.14, 0.38, scrollProgress);
-  const roleT = smoothStep(0.38, 0.66, scrollProgress);
-  const taglineT = smoothStep(0.64, 0.9, scrollProgress);
+  const greetingT = smoothStep(0.08, 0.28, playProgress);
+  const roleT = smoothStep(0.26, 0.50, playProgress);
+  const taglineT = smoothStep(0.48, 0.72, playProgress);
 
   const textColor =
-    scrollProgress < 0.48
+    playProgress < 0.42
       ? '#ffffff'
-      : scrollProgress < 0.78
+      : playProgress < 0.72
         ? '#fbe4d2'
         : '#f7c8a4';
 
   return (
     <section
       className="cinema-hero"
-      aria-label="Scroll-Locked Full-Screen Zoom-to-Fit 3D Hero Reveal"
+      aria-label="Scroll-Locked Auto-Playing Full-Screen 3D Hero Reveal"
       onMouseMove={(e) => {
         const rx = (e.clientY / window.innerHeight - 0.5) * -4;
         const ry = (e.clientX / window.innerWidth - 0.5) * 5;
@@ -407,7 +386,7 @@ export default function CinematicHero() {
         <div className="cinema-hero__progress-bar" aria-hidden="true">
           <div
             className="cinema-hero__progress-fill"
-            style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+            style={{ width: `${Math.round(playProgress * 100)}%` }}
           />
         </div>
       </div>
