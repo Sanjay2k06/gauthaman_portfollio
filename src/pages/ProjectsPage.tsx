@@ -68,7 +68,7 @@ export default function ProjectsPage() {
 
   return (
     <div
-      className="h-screen w-full transition-colors duration-700 ease-out"
+      className="h-[100dvh] min-h-[100svh] w-full transition-colors duration-700 ease-out"
       style={{ backgroundColor: currentBg }}
     >
       <WorksWheel

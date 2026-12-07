@@ -57,6 +57,7 @@ export default function CinematicHero() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [roleIndex, setRoleIndex] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [isLockedUI, setIsLockedUI] = useState(true);
 
   // Preload all 146 pose frames cleanly (spread keyframes first, then remaining frames)
   useEffect(() => {
@@ -112,10 +113,12 @@ export default function CinematicHero() {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
     ro?.observe(canvas);
     window.addEventListener('resize', resize);
+    window.visualViewport?.addEventListener('resize', resize);
 
     return () => {
       ro?.disconnect();
       window.removeEventListener('resize', resize);
+      window.visualViewport?.removeEventListener('resize', resize);
     };
   }, []);
 
@@ -188,6 +191,7 @@ export default function CinematicHero() {
       if (currentProgressRef.current >= 0.992 && targetProgressRef.current >= 0.998) {
         if (!unlockedRef.current) {
           unlockedRef.current = true;
+          setIsLockedUI(false);
           document.body.style.overflow = '';
         }
       }
@@ -225,6 +229,7 @@ export default function CinematicHero() {
 
       if (next < 0.97) {
         unlockedRef.current = false;
+        setIsLockedUI(true);
         document.body.style.overflow = 'hidden';
       }
     };
@@ -335,7 +340,10 @@ export default function CinematicHero() {
       }}
       onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
     >
-      <div className="cinema-hero__sticky">
+      <div
+        className="cinema-hero__sticky"
+        style={{ touchAction: isLockedUI ? 'none' : 'pan-y' }}
+      >
         {/* Strictly Full-Screen Zoom-to-Fit Frame Sequence (no shrunk margins or borders) */}
         <div className="cinema-hero__video-3d-frame" aria-hidden="true">
           <canvas

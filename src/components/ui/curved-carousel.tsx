@@ -67,10 +67,6 @@ export function CurvedCarousel({
   // Auto scroll right-to-left every 4 seconds
   React.useEffect(() => {
     if (paused || count <= 1 || autoPlayMs <= 0) return;
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
 
     const timer = window.setInterval(() => {
       setAutoOffset((prev) => (prev + 1) % count);

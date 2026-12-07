@@ -199,6 +199,7 @@ export default function IntroAnimation({
   const virtualScroll = useMotionValue(0);
   const scrollRef = useRef(0);
   const unlockedRef = useRef(false);
+  const [lockedUI, setLockedUI] = useState(true);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -223,9 +224,11 @@ export default function IntroAnimation({
 
       if (next >= MAX_SCROLL - 2) {
         unlockedRef.current = true;
+        setLockedUI(false);
         document.body.style.overflow = "";
       } else {
         unlockedRef.current = false;
+        setLockedUI(true);
         syncOverflow();
       }
     };
@@ -396,7 +399,8 @@ export default function IntroAnimation({
   return (
     <div
       ref={containerRef}
-      className="relative h-screen min-h-[700px] w-full overflow-hidden bg-[var(--bg-void)] text-[var(--text-primary)]"
+      style={{ touchAction: lockedUI ? "none" : "pan-y" }}
+      className="relative h-[100dvh] min-h-[100svh] w-full overflow-hidden bg-[var(--bg-void)] text-[var(--text-primary)]"
     >
       <div className="flex h-full w-full flex-col items-center justify-center perspective-[1000px]">
         {/* Intro Center Prompt */}

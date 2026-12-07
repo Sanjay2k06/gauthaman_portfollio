@@ -1,15 +1,15 @@
 .cinema-hero {
   position: relative;
-  height: 100vh;
-  min-height: 620px;
+  height: 100dvh;
+  min-height: 100svh;
   background: #000000;
 }
 
 .cinema-hero__sticky {
   position: sticky;
   top: 0;
-  height: 100vh;
-  min-height: 620px;
+  height: 100dvh;
+  min-height: 100svh;
   width: 100%;
   overflow: hidden;
   perspective: 1400px;

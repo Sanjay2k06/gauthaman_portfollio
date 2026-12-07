@@ -190,10 +190,8 @@ export default function HomePage() {
           </div>
 
           <div
-            className="reveal-on-scroll w-full overflow-hidden"
+            className="reveal-on-scroll w-full overflow-hidden h-[78svh] sm:h-[88svh] min-h-[480px]"
             style={{
-              height: "92vh",
-              minHeight: 640,
               position: "relative",
               background: "var(--bg-void)",
             }}

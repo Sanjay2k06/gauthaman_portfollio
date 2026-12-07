@@ -104,14 +104,7 @@ export function WorksWheel({
   const count = items.length;
   const last = Math.max(count - 1, 0);
 
-  const [reduced, setReduced] = React.useState(false);
-  React.useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const read = () => setReduced(query.matches);
-    read();
-    query.addEventListener("change", read);
-    return () => query.removeEventListener("change", read);
-  }, []);
+  const reduced = false;
 
   React.useEffect(() => {
     const el = stageRef.current;
@@ -133,14 +126,18 @@ export function WorksWheel({
     const cardW = cardH * CARD_RATIO;
     const drumR = cardH * DRUM;
 
-    // Exact non-overlapping elliptical ring layout: keeps 6 large upright cards spread edge-to-edge
-    const ry = vh * 0.312;
-    const rx = vw * 0.335;
-    const maxRingCardH = Math.max(120, Math.min(ry * 0.92, vh * 0.91 - 2 * ry));
-    const maxRingCardW = Math.max(180, Math.min(vw * 0.255, rx * 0.86));
+    // Exact non-overlapping elliptical ring layout adapting cleanly from narrow phones to widescreen desktops
+    const compact = vw < 640;
+    const ry = vh * (compact ? 0.28 : 0.312);
+    const rx = vw * (compact ? 0.25 : 0.335);
+    const maxRingCardH = Math.max(96, Math.min(ry * 0.9, vh * 0.9 - 2 * ry));
+    const maxRingCardW = Math.max(
+      128,
+      Math.min(vw * (compact ? 0.42 : 0.255), rx * (compact ? 1.1 : 0.86))
+    );
     const ringScale = clamp(
       Math.min(maxRingCardH / (cardH || 1), maxRingCardW / (cardW || 1)),
-      0.34,
+      0.28,
       0.85
     );
 
@@ -340,7 +337,7 @@ export function WorksWheel({
         role="listbox"
         aria-label={label}
         aria-activedescendant={`works-wheel-${active}`}
-        className="focus-visible:outline-foreground absolute inset-0 cursor-grab touch-pan-x outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 active:cursor-grabbing"
+        className="focus-visible:outline-foreground absolute inset-0 cursor-grab touch-none outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 active:cursor-grabbing"
         style={{ perspective: `${metrics.depth}px` }}
         onPointerDown={(event) => {
           drag.current = event.clientY;

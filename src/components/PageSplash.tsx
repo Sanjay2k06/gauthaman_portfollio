@@ -36,23 +36,9 @@ export default function PageSplash({ pathname, onComplete }: PageSplashProps) {
   const meta = getRouteMeta(pathname);
 
   useEffect(() => {
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     document.documentElement.setAttribute("data-splash", "active");
     document.body.style.overflow = "hidden";
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-
-    if (reduced) {
-      const quickTimer = window.setTimeout(() => {
-        document.documentElement.setAttribute("data-splash", "done");
-        document.body.style.overflow = "";
-        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-        onComplete();
-      }, 160);
-      return () => {
-        window.clearTimeout(quickTimer);
-        document.body.style.overflow = "";
-      };
-    }
 
     const tHold = window.setTimeout(() => setPhase("hold"), 40);
     const tExit = window.setTimeout(() => setPhase("exit"), 560);

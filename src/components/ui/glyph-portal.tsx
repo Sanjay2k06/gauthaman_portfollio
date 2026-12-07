@@ -133,7 +133,7 @@ export default function GlyphPortal({
     const buttons = Array.from(choices.querySelectorAll<HTMLButtonElement>("button"));
     const picker = section.querySelector<HTMLSelectElement>("[data-gp-select]")!;
     const root = scrollParent(section);
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = { matches: false };
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", { willReadFrequently: true });
     let disposed = false, raf = 0, dirty = true, active = true, ready = false;
@@ -352,7 +352,6 @@ export default function GlyphPortal({
     (root ?? window).addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("resize", resize);
-    motion.addEventListener("change", resize);
     frame();
     schedule();
     return () => {
@@ -364,7 +363,6 @@ export default function GlyphPortal({
       (root ?? window).removeEventListener("scroll", scroll);
       window.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("resize", resize);
-      motion.removeEventListener("change", resize);
       choices.removeEventListener("pointerover", choose);
       choices.removeEventListener("click", choose);
       choices.removeEventListener("focusin", choose);
@@ -417,8 +415,6 @@ export default function GlyphPortal({
         ${q}[data-gp-motion=on]:has([data-gp-content]:focus-within) [data-gp-field]{clip-path:none!important;}
         ${q}[data-gp-motion=on] [data-gp-content]:focus-within{opacity:1;pointer-events:auto;}
         ${q}:has([data-gp-content]:focus-within) [data-gp-caption],${q}:has([data-gp-content]:focus-within) [data-gp-marks]{opacity:0;}
-        @media(prefers-reduced-motion:reduce){${q} [data-gp-pin]{position:relative!important;} ${q} [data-gp-content]{margin-top:0!important;opacity:1!important;background:var(--gp-field)!important;min-height:0;padding-block:64px;} ${q} [data-gp-caption]{opacity:1!important;}}
-        @media(prefers-reduced-motion:reduce){${q} [data-gp-hint]{display:none;}}
       `}</style>
       <noscript><style>{`${q} [data-gp-fallback]{display:grid}${q} [data-gp-hint]{display:none}`}</style></noscript>
       <div data-gp-viewport aria-hidden="true" />

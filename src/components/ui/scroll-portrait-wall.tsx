@@ -153,16 +153,7 @@ export function ScrollPortraitWall({
 
   useGSAP(
     () => {
-      const reduce = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
       const cells = gsap.utils.toArray<HTMLElement>(".spw-cell");
-      const items = gsap.utils.toArray<HTMLElement>(".spw-item");
-
-      if (reduce) {
-        gsap.set(items, { scale: 1, autoAlpha: 1 });
-        return;
-      }
 
       if (hintRef.current) {
         gsap.fromTo(

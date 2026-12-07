@@ -974,11 +974,8 @@ export function PaperPlane({
     }
     setErr("");
     const card = cardRef.current;
-    const reduced = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
     Promise.resolve(onSubmit?.(data)).catch(() => {});
-    if (!card || reduced) {
+    if (!card) {
       setPhase("sent");
       onComplete?.(data);
       return;

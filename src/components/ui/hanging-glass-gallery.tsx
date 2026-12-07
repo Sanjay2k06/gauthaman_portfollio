@@ -166,8 +166,7 @@ const CSS =
   ".hgg-caption{margin:0;font:italic 500 14px/1.45 var(--font-sans);color:#221c18;max-width:44ch}" +
   ".hgg-count{font:700 italic 12px/1 var(--font-mono);letter-spacing:.14em;color:#0b0b0e;white-space:nowrap}" +
   ".hgg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
-  "@media (max-width:640px){.hgg-count{display:none}}" +
-  "@media (prefers-reduced-motion:reduce){.hgg-canvas{cursor:default}}";
+  "@media (max-width:640px){.hgg-count{display:none}}";
 
 export default function HangingGlassGallery({
   images = DEFAULT_IMAGES,
@@ -189,7 +188,7 @@ export default function HangingGlassGallery({
     const root = rootRef.current;
     const canvas = canvasRef.current;
     if (!root || !canvas) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const still = false;
     let gl: THREE.WebGLRenderer;
     try {
       gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -419,7 +418,7 @@ export default function HangingGlassGallery({
 
     let W = 1,
       H = 1;
-    let narrow = false;
+    let wide = true;
     const ro = new ResizeObserver(([e]) => {
       W = Math.max(1, e.contentRect.width);
       H = Math.max(1, e.contentRect.height);
@@ -427,7 +426,7 @@ export default function HangingGlassGallery({
       camera.aspect = W / H;
       camera.fov = camera.aspect < 0.8 ? 58 : 42;
       camera.position.z = camera.aspect < 0.8 ? 8.4 : camera.aspect < 1.2 ? 7.4 : 6.1;
-      narrow = camera.aspect < 1.1;
+      wide = camera.aspect >= 1.1;
       camera.updateProjectionMatrix();
     });
     ro.observe(canvas);
@@ -503,11 +502,10 @@ export default function HangingGlassGallery({
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       clock += dt;
-      const still = reduce.matches;
       if (!st.drag) {
         st.vel *= Math.exp(-dt * 3);
         st.pan +=
-          (still ? 0 : (st.touched ? 0.05 : narrow ? 0.06 : 0.12) * dt) +
+          (still ? 0 : (st.touched ? 0.06 : wide ? 0.12 : 0.12) * dt) +
           st.vel * dt * 0.02;
       }
       st.cx += ((still ? 0 : st.px) - st.cx) * Math.min(1, dt * 3);
