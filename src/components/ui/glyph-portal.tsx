@@ -137,8 +137,6 @@ export default function GlyphPortal({
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", { willReadFrequently: true });
     let disposed = false, raf = 0, dirty = true, active = true, ready = false;
-    const mountedAt = performance.now();
-    let browserFrameSeen = false, stalled = false;
     let W = 1, H = 1, travel = 1, startScale = 1, endScale = 1;
     let center = { x: 0, y: 0 }, target: Ink | null = null;
     let lastProgress = -1;
@@ -156,7 +154,14 @@ export default function GlyphPortal({
       catch { return false; }
     });
     glyph.style.fontFamily = [...available, DEFAULT_FONT].join(",");
-    stalled = available.length < families.length;
+
+    let cancelledFontReady = false;
+    document.fonts?.ready?.then(() => {
+      if (disposed || cancelledFontReady) return;
+      fontDirty = true;
+      dirty = true;
+      schedule();
+    });
 
     const readInk = () => {
       if (!context) return false;
@@ -230,7 +235,7 @@ export default function GlyphPortal({
     };
 
     const paint = (progress: number) => {
-      const isStatic = motion.matches || !browserFrameSeen || stalled || !target;
+      const isStatic = motion.matches || !target;
       const p = isStatic ? 0 : progress;
       const t = clamp(p / 0.78);
       const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -291,15 +296,12 @@ export default function GlyphPortal({
       section.style.setProperty("--gp-word-top", `${H * 0.46 - (bounds.height * startScale) / 2}px`);
       section.style.setProperty("--gp-word-bottom", `${H * 0.46 + (bounds.height * startScale) / 2}px`);
       section.dataset.gpReady = "true";
-      section.dataset.gpMotion = !motion.matches && browserFrameSeen && !stalled && target ? "on" : "off";
+      section.dataset.gpMotion = !motion.matches && target ? "on" : "off";
     };
 
-    const frame = (time?: number) => {
+    const frame = () => {
       raf = 0;
       if (disposed) return;
-      if (time !== undefined && !browserFrameSeen) {
-        browserFrameSeen = true; stalled ||= performance.now() - mountedAt > 2500; dirty = true;
-      }
       if (dirty) { dirty = false; layout(); }
       if (ready) paint(position());
     };
@@ -355,6 +357,7 @@ export default function GlyphPortal({
     schedule();
     return () => {
       disposed = true;
+      cancelledFontReady = true;
       cancelAnimationFrame(raf);
       observer.disconnect();
       visibility.disconnect();
@@ -429,7 +432,7 @@ export default function GlyphPortal({
                 inset: 0,
                 transform: "scale(var(--gp-field-scale,1))",
                 background:
-                  "radial-gradient(circle at 20% 15%, rgba(255,248,242,0.85), transparent 40%), radial-gradient(circle at 80% 75%, rgba(240,184,146,0.6), transparent 48%), linear-gradient(135deg, #f5d0b5 0%, #fbe4d2 55%, #f3c29e 100%)",
+                  "radial-gradient(circle at 20% 15%, rgba(255,248,242,0.85), transparent 40%), radial-gradient(circle at 80% 75%, rgba(217,93,57,0.34), transparent 52%), linear-gradient(135deg, #efa878 0%, #f6c9a7 52%, #e99a69 100%)",
               }}
             />
           )}
