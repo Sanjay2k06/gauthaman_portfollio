@@ -1,0 +1,143 @@
+.cinema-hero {
+  position: relative;
+  height: 100vh;
+  min-height: 620px;
+  background: #000000;
+}
+
+.cinema-hero__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 620px;
+  width: 100%;
+  overflow: hidden;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  background: #000000;
+}
+
+/* Full-Bleed Zoom-to-Fit Pose Sequence Stage (zero borders, zero shrink) */
+.cinema-hero__video-3d-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #000000;
+  overflow: hidden;
+}
+
+.cinema-hero__video,
+.cinema-hero__canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* 3D Sequential Reveal Identity Text */
+.cinema-hero__hud {
+  position: relative;
+  z-index: 6;
+  height: 100%;
+  padding-bottom: clamp(2.4rem, 5.5vh, 4.2rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.cinema-hero__identity {
+  max-width: 840px;
+  transform-style: preserve-3d;
+}
+
+.cinema-hero__greeting,
+.cinema-hero__role-rotator,
+.cinema-hero__tagline {
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  transition: color 0.7s ease;
+}
+
+.cinema-hero__greeting {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.4vw, 2.05rem);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.9);
+}
+
+.cinema-hero__greeting span {
+  font-weight: 900;
+  font-style: italic;
+}
+
+.cinema-hero__role-rotator {
+  margin-top: 0.35rem;
+}
+
+.cinema-hero__role-text {
+  display: inline-block;
+  font-size: clamp(2.25rem, 5.6vw, 4.75rem);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.04;
+  text-shadow: 0 12px 36px rgba(0, 0, 0, 0.92);
+  transition: color 0.7s ease;
+  animation: roleFadeIn 0.45s ease;
+}
+
+.cinema-hero__tagline {
+  margin: 0.65rem 0 0;
+  font-size: clamp(1.08rem, 2vw, 1.55rem);
+  font-weight: 700;
+  font-style: italic;
+  text-shadow: 0 6px 22px rgba(0, 0, 0, 0.9);
+}
+
+.cinema-hero__scroll-cue {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fbe4d2;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  transition: opacity 0.35s ease;
+}
+
+.cinema-hero__progress-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: 10;
+  background: rgba(11, 11, 14, 0.18);
+}
+
+.cinema-hero__progress-fill {
+  height: 100%;
+  background: #fbe4d2;
+  transition: width 0.08s linear;
+}
+
+@keyframes roleFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
