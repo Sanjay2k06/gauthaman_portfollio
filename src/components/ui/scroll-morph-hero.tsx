@@ -198,21 +198,56 @@ export default function IntroAnimation({
 
   const virtualScroll = useMotionValue(0);
   const scrollRef = useRef(0);
+  const unlockedRef = useRef(false);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const handleWheel = (e: WheelEvent) => {
-      const current = scrollRef.current;
-      const goingDown = e.deltaY > 0;
-      const goingUp = e.deltaY < 0;
+    const isSplashActive = () =>
+      document.documentElement.getAttribute("data-splash") === "active";
 
-      if ((goingDown && current < MAX_SCROLL) || (goingUp && current > 0)) {
+    const syncOverflow = () => {
+      if (!isSplashActive() && !unlockedRef.current && window.scrollY <= 8) {
+        document.body.style.overflow = "hidden";
+      } else if (unlockedRef.current) {
+        document.body.style.overflow = "";
+      }
+    };
+
+    const advanceMorph = (rawDelta: number) => {
+      const capped = Math.max(-140, Math.min(140, rawDelta));
+      const next = Math.min(Math.max(scrollRef.current + capped, 0), MAX_SCROLL);
+      scrollRef.current = next;
+      virtualScroll.set(next);
+
+      if (next >= MAX_SCROLL - 2) {
+        unlockedRef.current = true;
+        document.body.style.overflow = "";
+      } else {
+        unlockedRef.current = false;
+        syncOverflow();
+      }
+    };
+
+    const shouldInterceptDown = () =>
+      !isSplashActive() && !unlockedRef.current && window.scrollY <= 12;
+
+    const shouldInterceptUp = () =>
+      !isSplashActive() && window.scrollY <= 4 && scrollRef.current > 0;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (isSplashActive()) return;
+      if (e.deltaY > 0 && shouldInterceptDown()) {
         e.preventDefault();
-        const next = Math.min(Math.max(current + e.deltaY, 0), MAX_SCROLL);
-        scrollRef.current = next;
-        virtualScroll.set(next);
+        e.stopImmediatePropagation();
+        window.scrollTo(0, 0);
+        advanceMorph(e.deltaY);
+      } else if (e.deltaY < 0 && shouldInterceptUp()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.scrollTo(0, 0);
+        advanceMorph(e.deltaY);
       }
     };
 
@@ -221,29 +256,67 @@ export default function IntroAnimation({
       touchStartY = e.touches[0].clientY;
     };
     const handleTouchMove = (e: TouchEvent) => {
+      if (isSplashActive()) return;
       const touchY = e.touches[0].clientY;
       const deltaY = touchStartY - touchY;
       touchStartY = touchY;
 
-      const current = scrollRef.current;
-      const goingDown = deltaY > 0;
-      const goingUp = deltaY < 0;
-
-      if ((goingDown && current < MAX_SCROLL) || (goingUp && current > 0)) {
-        const next = Math.min(Math.max(current + deltaY * 1.4, 0), MAX_SCROLL);
-        scrollRef.current = next;
-        virtualScroll.set(next);
+      if (deltaY > 0 && shouldInterceptDown()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.scrollTo(0, 0);
+        advanceMorph(deltaY * 1.6);
+      } else if (deltaY < 0 && shouldInterceptUp()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.scrollTo(0, 0);
+        advanceMorph(deltaY * 1.6);
       }
     };
 
-    container.addEventListener("wheel", handleWheel, { passive: false });
-    container.addEventListener("touchstart", handleTouchStart, { passive: true });
-    container.addEventListener("touchmove", handleTouchMove, { passive: true });
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isSplashActive()) return;
+      const downKeys = ["ArrowDown", "PageDown", " ", "End"];
+      const upKeys = ["ArrowUp", "PageUp", "Home"];
+      if (downKeys.includes(e.key) && shouldInterceptDown()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        advanceMorph(140);
+      } else if (upKeys.includes(e.key) && shouldInterceptUp()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        advanceMorph(-140);
+      }
+    };
+
+    const handleWindowScroll = () => {
+      if (isSplashActive()) return;
+      if (!unlockedRef.current && window.scrollY > 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+
+    const splashObserver = new MutationObserver(syncOverflow);
+    splashObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-splash"],
+    });
+    syncOverflow();
+
+    window.addEventListener("wheel", handleWheel, { capture: true, passive: false });
+    window.addEventListener("touchstart", handleTouchStart, { capture: true, passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { capture: true, passive: false });
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    window.addEventListener("scroll", handleWindowScroll, { passive: true });
 
     return () => {
-      container.removeEventListener("wheel", handleWheel);
-      container.removeEventListener("touchstart", handleTouchStart);
-      container.removeEventListener("touchmove", handleTouchMove);
+      splashObserver.disconnect();
+      window.removeEventListener("wheel", handleWheel, { capture: true });
+      window.removeEventListener("touchstart", handleTouchStart, { capture: true });
+      window.removeEventListener("touchmove", handleTouchMove, { capture: true });
+      window.removeEventListener("keydown", handleKeyDown, { capture: true });
+      window.removeEventListener("scroll", handleWindowScroll);
+      document.body.style.overflow = "";
     };
   }, [virtualScroll]);
 
