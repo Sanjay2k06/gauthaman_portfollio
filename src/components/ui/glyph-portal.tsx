@@ -492,7 +492,7 @@ export default function GlyphPortal({
         </span>
         <div data-gp-caption>
           <span data-gp-hint aria-hidden="true">
-            {interactive ? "Hover a letter & scroll to enter." : annotations ? "A passage through type" : ""}
+            {!interactive && annotations ? "A passage through type" : ""}
           </span>
           <a data-gp-enter href={`#${uid}-content`}>
             {enterLabel}

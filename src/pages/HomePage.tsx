@@ -95,7 +95,7 @@ export default function HomePage() {
               </div>
               <div className="text-center">
                 <p className="text-sm font-bold italic text-[#221c18]">
-                  HI, I&apos;m {PROFILE.name} — Pick a letter and scroll inside
+                  HI, I&apos;m {PROFILE.name}
                 </p>
               </div>
             </div>
