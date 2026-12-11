@@ -1,4 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import GlassCarousel, {
+  type CarouselItem,
+} from "@/components/ui/glass-carousel";
+import {
+  ALL_PORTFOLIO_SKILLS,
+  renderSkillCardCanvas,
+} from "@/components/ui/glass-carousel-utils/skill-cards";
 import HangingGlassGallery, {
   type GlassImage,
 } from "@/components/ui/hanging-glass-gallery";
@@ -292,6 +299,8 @@ function buildSkillPaneDataUrl(domain: SkillDomain, index: number): string {
 }
 
 export default function SkillsPage() {
+  const [activeSkillIdx, setActiveSkillIdx] = useState(0);
+
   const glassImages: GlassImage[] = useMemo(
     () =>
       SKILL_DOMAINS.map((domain, idx) => ({
@@ -301,8 +310,32 @@ export default function SkillsPage() {
     []
   );
 
+  const skillCarouselItems: CarouselItem[] = useMemo(
+    () =>
+      ALL_PORTFOLIO_SKILLS.map((skill, idx) => ({
+        title: skill.name,
+        image: skill.logoPath,
+        renderCanvas: (w, h) =>
+          renderSkillCardCanvas(skill, idx, ALL_PORTFOLIO_SKILLS.length, w, h),
+        renderWithImage: (w, h, img) =>
+          renderSkillCardCanvas(
+            skill,
+            idx,
+            ALL_PORTFOLIO_SKILLS.length,
+            w,
+            h,
+            img
+          ),
+      })),
+    []
+  );
+
+  const activeSkill =
+    ALL_PORTFOLIO_SKILLS[activeSkillIdx] ?? ALL_PORTFOLIO_SKILLS[0];
+
   return (
     <div className="min-h-screen w-full bg-[var(--bg-void)] text-[var(--text-primary)]">
+      {/* Section 1: Hanging Glass Domain Panes */}
       <HangingGlassGallery
         images={glassImages}
         eyebrow={PROFILE.roles.join(" • ")}
@@ -311,6 +344,42 @@ export default function SkillsPage() {
         autoPlay={true}
         height="100svh"
       />
+
+      {/* Section 2: Liquid Glass Lens Carousel — All 36 Skill Logos in Website Theme */}
+      <section
+        id="skills-glass-carousel"
+        aria-label="Interactive Skill Logo Lens Carousel"
+        className="relative h-svh min-h-[640px] w-full overflow-hidden bg-[var(--bg-void)] text-[var(--text-primary)]"
+      >
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto flex max-w-[1448px] flex-wrap items-end justify-between gap-4 px-5 pt-20 sm:px-8 sm:pt-8">
+          <div>
+            <span className="eyebrow">
+              All {ALL_PORTFOLIO_SKILLS.length} Technologies • {activeSkill.domain}
+            </span>
+            <h2
+              className="section-title"
+              style={{ marginTop: "0.25rem", marginBottom: 0 }}
+            >
+              Skill Stack &amp; Logos.
+            </h2>
+          </div>
+          <p className="m-0 max-w-md text-xs font-semibold italic text-[var(--text-secondary)] sm:text-sm">
+            {activeSkill.tagline} — drag horizontally, use ← / → keys, or click the center skill to focus.
+          </p>
+        </div>
+
+        <GlassCarousel
+          items={skillCarouselItems}
+          theme="peach"
+          panelHeight={580}
+          gap={18}
+          entry={true}
+          motion="full"
+          autoDrift={true}
+          onActiveChange={setActiveSkillIdx}
+          className="h-full w-full"
+        />
+      </section>
     </div>
   );
 }

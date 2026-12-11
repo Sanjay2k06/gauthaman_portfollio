@@ -16,6 +16,27 @@ export default function SplashIntro({ onComplete }: SplashIntroProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const completedRef = useRef(false);
   const [exiting, setExiting] = useState(false);
+  const [sealBox, setSealBox] = useState({ left: 0, top: 0, size: 64 });
+
+  useEffect(() => {
+    const updateSeal = () => {
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+      const scale = Math.max(vw / 1280, vh / 720);
+      const drawW = 1280 * scale;
+      const drawH = 720 * scale;
+      const dx = (vw - drawW) * 0.5;
+      const dy = (vh - drawH) * 0.15;
+      setSealBox({
+        left: dx + drawW * 0.906,
+        top: dy + drawH * 0.833,
+        size: Math.max(52, Math.round(drawW * 0.056)),
+      });
+    };
+    updateSeal();
+    window.addEventListener("resize", updateSeal);
+    return () => window.removeEventListener("resize", updateSeal);
+  }, []);
 
   useEffect(() => {
     const finish = () => {
@@ -116,6 +137,44 @@ export default function SplashIntro({ onComplete }: SplashIntroProps) {
           display: "block",
         }}
       />
+      <div
+        style={{
+          position: "absolute",
+          left: `${sealBox.left}px`,
+          top: `${sealBox.top}px`,
+          width: `${sealBox.size * 1.45}px`,
+          height: `${sealBox.size * 1.45}px`,
+          transform: "translate(-50%, -50%)",
+          borderRadius: "9999px",
+          background:
+            "radial-gradient(circle, rgba(11,11,14,0.98) 48%, rgba(11,11,14,0.86) 72%, rgba(11,11,14,0) 100%)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          pointerEvents: "none",
+        }}
+      >
+        <div
+          style={{
+            width: `${sealBox.size}px`,
+            height: `${sealBox.size}px`,
+            borderRadius: "9999px",
+            background: "#0b0b0e",
+            border: "1.5px solid rgba(251, 228, 210, 0.55)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#fbe4d2",
+            fontFamily: '"Space Grotesk", "Segoe UI", sans-serif',
+            fontStyle: "italic",
+            fontWeight: 900,
+            fontSize: `${Math.round(sealBox.size * 0.42)}px`,
+            letterSpacing: "0.02em",
+          }}
+        >
+          GS
+        </div>
+      </div>
     </div>
   );
 }

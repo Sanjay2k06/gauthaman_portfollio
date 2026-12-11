@@ -22,6 +22,38 @@ function smoothStep(edge0, edge1, x) {
   return t * t * (3 - 2 * t);
 }
 
+function drawBrandSeal(ctx, cx, cy, drawW) {
+  const outerR = Math.max(24, drawW * 0.038);
+  const badgeR = Math.max(16, drawW * 0.025);
+
+  ctx.save();
+  // Soft radial studio vignette covering watermark region cleanly
+  const mask = ctx.createRadialGradient(cx, cy, badgeR * 0.65, cx, cy, outerR);
+  mask.addColorStop(0, 'rgba(11, 11, 14, 0.98)');
+  mask.addColorStop(0.7, 'rgba(11, 11, 14, 0.86)');
+  mask.addColorStop(1, 'rgba(11, 11, 14, 0)');
+  ctx.fillStyle = mask;
+  ctx.beginPath();
+  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Signature obsidian-and-peach geometric GS monogram medallion
+  ctx.beginPath();
+  ctx.arc(cx, cy, badgeR, 0, Math.PI * 2);
+  ctx.fillStyle = '#0b0b0e';
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.2, badgeR * 0.08);
+  ctx.strokeStyle = 'rgba(251, 228, 210, 0.55)';
+  ctx.stroke();
+
+  ctx.fillStyle = '#fbe4d2';
+  ctx.font = `italic 900 ${Math.round(badgeR * 0.92)}px "Space Grotesk", "Segoe UI", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('GS', cx, cy + badgeR * 0.05);
+  ctx.restore();
+}
+
 /**
  * Draw loaded frame image using true zoom-to-fit (cover) positioning on canvas
  */
@@ -43,6 +75,9 @@ function drawCoverFrame(canvas, img) {
 
   ctx.clearRect(0, 0, cw, ch);
   ctx.drawImage(img, dx, dy, drawW, drawH);
+
+  // Seal bottom-right watermark area with matching GS studio brand emblem
+  drawBrandSeal(ctx, dx + drawW * 0.906, dy + drawH * 0.833, drawW);
 }
 
 export default function CinematicHero() {
@@ -57,7 +92,6 @@ export default function CinematicHero() {
   const playbackStartTimeRef = useRef(null);
   const playbackDurationRef = useRef(TOTAL_HERO_SEQUENCE_MS);
   const rafRef = useRef(null);
-  const autoScrollTimerRef = useRef(null);
 
   const [playProgress, setPlayProgress] = useState(0);
   const [roleIndex, setRoleIndex] = useState(0);
@@ -165,25 +199,11 @@ export default function CinematicHero() {
       return null;
     };
 
-    const unlockAndScrollToAbout = () => {
+    const unlockHeroScroll = () => {
       if (!alive || unlockedRef.current) return;
       unlockedRef.current = true;
       setIsLockedUI(false);
       document.body.style.overflow = '';
-
-      autoScrollTimerRef.current = window.setTimeout(() => {
-        if (!alive) return;
-        const aboutSection = document.getElementById('home-about-section');
-        if (aboutSection) {
-          const targetTop = Math.max(
-            0,
-            aboutSection.getBoundingClientRect().top + window.scrollY
-          );
-          window.scrollTo({ top: targetTop, behavior: 'smooth' });
-        } else {
-          window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
-        }
-      }, 120);
     };
 
     const tick = (now) => {
@@ -226,7 +246,7 @@ export default function CinematicHero() {
         }
 
         if (nextProgress >= 1 && !unlockedRef.current) {
-          unlockAndScrollToAbout();
+          unlockHeroScroll();
           return;
         }
       }
@@ -282,7 +302,6 @@ export default function CinematicHero() {
     return () => {
       alive = false;
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (autoScrollTimerRef.current) window.clearTimeout(autoScrollTimerRef.current);
       window.removeEventListener('wheel', blockWheel, { capture: true });
       window.removeEventListener('touchmove', blockTouchMove, { capture: true });
       window.removeEventListener('keydown', blockScrollKeys, { capture: true });

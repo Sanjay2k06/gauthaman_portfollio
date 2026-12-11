@@ -1,0 +1,220 @@
+.gc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  outline: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.gc--night {
+  color: #fbe4d2;
+}
+
+.gc--white,
+.gc--peach {
+  color: #0b0b0e;
+}
+
+.gc__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.gc__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.gc[data-hover] .gc__canvas {
+  cursor: none;
+}
+
+.gc[data-dragging] .gc__canvas {
+  cursor: grabbing;
+}
+
+.gc__title {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.4rem, 4.2vh, 2.75rem);
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--font-display, "Space Grotesk", system-ui, sans-serif);
+  font-size: clamp(1.35rem, 2.8vw, 2.25rem);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  z-index: 4;
+}
+
+.gc[data-shown] .gc__title {
+  opacity: 1;
+}
+
+.gc[data-focused] .gc__title {
+  transform: translate(-50%, -4px);
+}
+
+.gc__count {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2.25rem);
+  bottom: clamp(1.6rem, 4.5vh, 2.9rem);
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  z-index: 4;
+}
+
+.gc--night .gc__count {
+  color: rgba(251, 228, 210, 0.72);
+}
+
+.gc--white .gc__count,
+.gc--peach .gc__count {
+  color: rgba(11, 11, 14, 0.68);
+}
+
+.gc[data-shown] .gc__count {
+  opacity: 1;
+}
+
+.gc__cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  margin-top: -32px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 5;
+}
+
+.gc--night .gc__cursor {
+  background: #fbe4d2;
+  color: #0b0b0e;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.gc--white .gc__cursor,
+.gc--peach .gc__cursor {
+  background: #0b0b0e;
+  color: #fbe4d2;
+  box-shadow: 0 12px 30px rgba(11, 11, 14, 0.28);
+}
+
+.gc[data-hover] .gc__cursor {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.gc[data-dragging] .gc__cursor,
+.gc[data-focused] .gc__cursor {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.gc__close {
+  position: absolute;
+  top: clamp(4.5rem, 8vh, 5.5rem);
+  right: clamp(1rem, 3vw, 2.25rem);
+  padding: 0.55rem 1.2rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 6;
+}
+
+.gc--night .gc__close {
+  background: rgba(251, 228, 210, 0.14);
+  color: #fbe4d2;
+  border: 1px solid rgba(251, 228, 210, 0.32);
+  backdrop-filter: blur(10px);
+}
+
+.gc--white .gc__close,
+.gc--peach .gc__close {
+  background: #0b0b0e;
+  color: #fbe4d2;
+  border: 1px solid #0b0b0e;
+}
+
+.gc[data-focused] .gc__close {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.gc__fallback {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+  padding: 5.5rem 1.5rem;
+  margin: 0;
+  list-style: none;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.gc__fallback li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.gc__fallback img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+@media (pointer: coarse) {
+  .gc[data-hover] .gc__canvas {
+    cursor: grab;
+  }
+
+  .gc__cursor {
+    display: none;
+  }
+}
